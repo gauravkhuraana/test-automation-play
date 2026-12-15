@@ -58,13 +58,6 @@ export default function BuggyPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold mb-2">Buggy Page</h2>
-        <p className="text-muted-foreground">
-          Practice handling common automation bugs and challenges
-        </p>
-      </div>
-
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
