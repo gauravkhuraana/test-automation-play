@@ -19,7 +19,7 @@ in Playwright (TypeScript), Selenium (Python) and Cypress.
 | [Buggy Page](https://gauravkhurana.com/test-automation-play/buggy-page/) | Stale elements, race conditions, overlays, delayed elements, changing IDs | Advanced |
 
 Each section opens with a **Practice this** panel: pick a challenge, automate it, then compare with the
-solution. Progress is saved in your browser. Every element has a stable `data-testid`.
+solution. Progress is saved in your browser. Most elements have a stable `data-testid`.
 
 ## ✅ Example tests
 

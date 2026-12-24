@@ -195,7 +195,7 @@ function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
                 <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
                   <li>Pick a section that matches your level, from Basic to Complex.</li>
                   <li>Open a challenge in the "Practice this" panel at the top of the section.</li>
-                  <li>Automate it against this site with your tool of choice. Every element has a stable <code>data-testid</code>.</li>
+                  <li>Automate it against this site with your tool of choice. Most elements have a stable <code>data-testid</code>.</li>
                   <li>Compare with the solution in Playwright, Selenium (Python) or Cypress, and tick it off.</li>
                 </ol>
                 <div className="grid gap-4 md:grid-cols-2">

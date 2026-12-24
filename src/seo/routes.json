@@ -77,13 +77,13 @@
     }
   ],
   "extraPages": [
-    { "path": "basic", "title": "FLAKES demo: Basic page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "intermediate", "title": "FLAKES demo: Intermediate page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "business", "title": "FLAKES demo: Business page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "business/checkout", "title": "FLAKES demo: Checkout page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "business/booking", "title": "FLAKES demo: Booking page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "buggy", "title": "FLAKES demo: Buggy page", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "buggy/dashboard", "title": "FLAKES demo: Buggy dashboard", "description": "Route-based demo page used for the FLAKES flaky-test talk." },
-    { "path": "cart", "title": "FLAKES demo: Cart page", "description": "Route-based demo page used for the FLAKES flaky-test talk." }
+    { "path": "basic", "title": "FLAKES demo: Basic page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "intermediate", "title": "FLAKES demo: Intermediate page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business", "title": "FLAKES demo: Business page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business/checkout", "title": "FLAKES demo: Checkout page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business/booking", "title": "FLAKES demo: Booking page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "buggy", "title": "FLAKES demo: Buggy page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "buggy/dashboard", "title": "FLAKES demo: Buggy dashboard", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "cart", "title": "FLAKES demo: Cart page", "description": "Route-based demo page from the FLAKES demo." }
   ]
 }
