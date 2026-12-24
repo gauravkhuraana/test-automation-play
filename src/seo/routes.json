@@ -1,0 +1,89 @@
+{
+  "siteUrl": "https://gauravkhurana.com/test-automation-play/",
+  "siteName": "Test Automation Practice Hub",
+  "author": "Gaurav Khurana",
+  "repoUrl": "https://github.com/gauravkhuraana/test-automation-play",
+  "homeUrl": "https://gauravkhurana.com/",
+  "home": {
+    "path": "",
+    "title": "Test Automation Practice Website for Selenium, Playwright & Cypress",
+    "description": "Free practice website for test automation. Hands-on challenges with solutions in Playwright, Selenium and Cypress: forms, dropdowns, iframes, Shadow DOM, alerts, file upload, drag and drop, flaky waits and more.",
+    "heading": "Test Automation Practice Hub",
+    "intro": "A free playground to practise UI test automation with Selenium, Playwright, Cypress or any other tool. Every section has real elements to automate plus guided challenges with hints and working solutions."
+  },
+  "categories": [
+    {
+      "id": "basic",
+      "slug": "basic-elements",
+      "label": "Basic",
+      "title": "Basic Elements Practice: Inputs, Dropdowns, Checkboxes, Buttons",
+      "description": "Practise automating text inputs, custom dropdowns, radio buttons, checkboxes, switches and buttons with Selenium, Playwright and Cypress. Beginner challenges with solutions.",
+      "heading": "Basic Elements",
+      "intro": "Start here. Fill forms, pick values from custom (non-native) dropdowns, tick checkboxes and wait for buttons that change state. These are the building blocks of every UI test."
+    },
+    {
+      "id": "intermediate",
+      "slug": "intermediate-ui",
+      "label": "Intermediate",
+      "title": "Intermediate UI Practice: Drag and Drop, File Upload, Autocomplete",
+      "description": "Practise HTML5 drag and drop, hidden file inputs, autocomplete suggestions, sliders and date pickers. Solutions for Playwright, Selenium and Cypress.",
+      "heading": "Intermediate UI",
+      "intro": "Interactions that need more than a click: HTML5 drag and drop, uploading through a hidden file input, picking from autocomplete suggestions, sliders and date pickers."
+    },
+    {
+      "id": "advanced",
+      "slug": "advanced-features",
+      "label": "Advanced",
+      "title": "Advanced Automation Practice: iFrames, Shadow DOM, Alerts, New Tabs",
+      "description": "Practise switching into nested iframes, piercing Shadow DOM, handling alert/confirm/prompt dialogs, new tabs and dynamic IDs. Solutions in Playwright, Selenium and Cypress.",
+      "heading": "Advanced Features",
+      "intro": "The scenarios that break most scripts: nested iframes, Shadow DOM, JavaScript dialogs, new windows and tabs, elements whose IDs change, canvas and charts."
+    },
+    {
+      "id": "business",
+      "slug": "business-flows",
+      "label": "Business",
+      "title": "End-to-End Business Flow Practice: Login, Cart, Checkout",
+      "description": "Automate realistic end-to-end flows: login, registration, product search, shopping cart and multi-step checkout. Practice challenges with solutions.",
+      "heading": "Business Flows",
+      "intro": "Realistic user journeys to write end-to-end tests against: log in (admin / password), register, search products, add to cart and go through a multi-step checkout."
+    },
+    {
+      "id": "system",
+      "slug": "system-features",
+      "label": "System",
+      "title": "Browser API Practice: Geolocation, Storage, Cookies, Notifications",
+      "description": "Practise mocking geolocation, reading localStorage, sessionStorage and cookies, and testing notifications and multi-language content with Playwright, Selenium and Cypress.",
+      "heading": "System Features",
+      "intro": "Browser features your tests need to control: geolocation, permissions, notifications, localStorage, sessionStorage, cookies and language switching."
+    },
+    {
+      "id": "complex",
+      "slug": "complex-scenarios",
+      "label": "Complex",
+      "title": "Complex Scenario Practice: Async Loading, Retries, Polling, Dynamic Tables",
+      "description": "Practise waiting for API-driven content, handling flaky operations with retries, polling and live updates, and sortable, editable tables. Expert challenges with solutions.",
+      "heading": "Complex Scenarios",
+      "intro": "Timing-heavy scenarios: content that loads from a (simulated) API, operations that fail at random and need retries, live updates, polling and editable tables."
+    },
+    {
+      "id": "buggy",
+      "slug": "buggy-page",
+      "label": "Buggy",
+      "title": "Flaky Test Practice: Stale Elements, Race Conditions, Overlays",
+      "description": "A deliberately buggy page to practise fixing flaky tests: stale element references, delayed elements, race conditions, overlays and dynamic IDs. Solutions included.",
+      "heading": "Buggy Page",
+      "intro": "A deliberately buggy page. Learn why tests become flaky and how to fix them: stale elements, elements that appear late, overlays that block clicks and IDs that change on every load."
+    }
+  ],
+  "extraPages": [
+    { "path": "basic", "title": "FLAKES demo: Basic page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "intermediate", "title": "FLAKES demo: Intermediate page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business", "title": "FLAKES demo: Business page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business/checkout", "title": "FLAKES demo: Checkout page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "business/booking", "title": "FLAKES demo: Booking page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "buggy", "title": "FLAKES demo: Buggy page", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "buggy/dashboard", "title": "FLAKES demo: Buggy dashboard", "description": "Route-based demo page from the FLAKES demo." },
+    { "path": "cart", "title": "FLAKES demo: Cart page", "description": "Route-based demo page from the FLAKES demo." }
+  ]
+}

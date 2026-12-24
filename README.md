@@ -1,62 +1,80 @@
 # 🎯 Test Automation Practice Hub
 
-A comprehensive training ground for test automation engineers built with React, TypeScript, and Vite.
+A free practice website for UI test automation with **Selenium, Playwright, Cypress** and other tools.
+Every section has real elements to automate, plus **guided challenges with hints and working solutions**
+in Playwright (TypeScript), Selenium (Python) and Cypress.
 
-## 🌐 Live Demo
+**Live site: [gauravkhurana.com/test-automation-play](https://gauravkhurana.com/test-automation-play/)**
 
-Visit the live application: **[https://gauravkhuraana.github.io/test-automation-play/](https://gauravkhuraana.github.io/test-automation-play/)**
+## 🧭 Practice sections
 
-## 🚀 Features
+| Section | What you practise | Level |
+|---|---|---|
+| [Basic Elements](https://gauravkhurana.com/test-automation-play/basic-elements/) | Text inputs, custom dropdowns, radio buttons, checkboxes, buttons that change state | Beginner |
+| [Intermediate UI](https://gauravkhurana.com/test-automation-play/intermediate-ui/) | HTML5 drag and drop, hidden file inputs, autocomplete, sliders, date pickers | Intermediate |
+| [Advanced Features](https://gauravkhurana.com/test-automation-play/advanced-features/) | Nested iframes, Shadow DOM, alert / confirm / prompt, new tabs, dynamic IDs, canvas | Advanced |
+| [Business Flows](https://gauravkhurana.com/test-automation-play/business-flows/) | Login (`admin` / `password`), registration, search, cart, multi-step checkout | Intermediate |
+| [System Features](https://gauravkhurana.com/test-automation-play/system-features/) | Geolocation, permissions, notifications, localStorage, sessionStorage, cookies | Advanced |
+| [Complex Scenarios](https://gauravkhurana.com/test-automation-play/complex-scenarios/) | API-loaded content, random failures and retries, polling, editable tables | Expert |
+| [Buggy Page](https://gauravkhurana.com/test-automation-play/buggy-page/) | Stale elements, race conditions, overlays, delayed elements, changing IDs | Advanced |
 
-This website contains every common scenario you'll encounter in real-world test automation projects:
+Each section opens with a **Practice this** panel: pick a challenge, automate it, then compare with the
+solution. Progress is saved in your browser. Most elements have a stable `data-testid`.
 
-- **Basic Elements**: Fundamental form controls and basic interactions
-- **Intermediate UI**: Complex user interactions and dynamic behaviors  
-- **Advanced Features**: Challenging scenarios that break many automation scripts
-- **Business Flows**: End-to-end user journeys and complete workflows
-- **System Features**: Browser APIs and system-level functionality
-- **Complex Scenarios**: Real-time updates and challenging edge cases
+## ✅ Example tests
+
+[`tests/challenges.spec.ts`](tests/challenges.spec.ts) has a Playwright test for every challenge. It is
+the same code as the Playwright solutions on the site, and runs on every push and pull request, so the
+published solutions are known to work.
+
+```bash
+npm install
+npx playwright install chromium
+npm run build
+npm run test:e2e          # serves the built dist/ folder on localhost:4173 and runs the tests
+```
+
+Run the same tests against the live site:
+
+```bash
+BASE_URL=https://gauravkhurana.com/test-automation-play/ npx playwright test   # bash
+$env:BASE_URL="https://gauravkhurana.com/test-automation-play/"; npx playwright test   # PowerShell
+```
+
+## ➕ Adding a challenge
+
+1. Add an entry to [`src/practice/challenges.ts`](src/practice/challenges.ts) with the task, why it is
+   tricky, hints and solutions for all three tools.
+2. Add the matching Playwright test to [`tests/challenges.spec.ts`](tests/challenges.spec.ts).
+3. Run `npm run build && npm run test:e2e`.
+
+Ideas for new scenarios are welcome as [issues](https://github.com/gauravkhuraana/test-automation-play/issues).
 
 ## 🛠️ Development
 
-### Prerequisites
-- Node.js 20+
-- npm
+Requires Node.js 20+.
 
-### Local Development
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev       # development server
+npm run build     # production build in dist/
+npm run preview   # serve the production build
 ```
+
+### How SEO and deep links work
+
+The app is a single-page React app hosted on GitHub Pages. At build time
+[`scripts/static-pages.ts`](scripts/static-pages.ts) writes a real HTML file for every route
+(`dist/<section>/index.html`) with its own title, description, canonical URL, Open Graph tags,
+structured data and readable text, plus `404.html` (loads the app for unknown URLs) and `sitemap.xml`.
+Page titles and descriptions live in [`src/seo/routes.json`](src/seo/routes.json).
 
 ## 🚀 Deployment
 
-This project is automatically deployed to GitHub Pages using GitHub Actions.
-
-### How it works:
-1. When code is pushed to the `main` branch
-2. GitHub Actions runs the build process
-3. Generated files are deployed to GitHub Pages
-4. Site is available at: https://gauravkhuraana.github.io/test-automation-play/
-
-### Manual Deployment:
-You can also trigger deployment manually from the Actions tab in GitHub.
-
-## 🎯 Perfect for:
-- Learning automation frameworks (Selenium, Playwright, Cypress)
-- Testing framework capabilities
-- Interview preparation
-- Debugging automation issues
+Pushing to `main` builds the site and deploys `dist/` to GitHub Pages
+([`deploy.yml`](.github/workflows/deploy.yml)). Tests run in [`e2e.yml`](.github/workflows/e2e.yml).
 
 ## 📄 License
 
-The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+MIT. The Spark Template files and resources from GitHub are licensed under the terms of the MIT license,
+Copyright GitHub, Inc.
