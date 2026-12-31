@@ -88,6 +88,7 @@ launch Chromium with `--enable-features=WebMCP`:
 
 ```ts
 await page.goto('https://gauravkhurana.com/test-automation-play/business-flows/');
+await expect.poll(async () => (await page.webmcp.tools()).map(t => t.name)).toContain('add_to_cart');
 await page.webmcp.callTool('login_demo_user');
 await page.webmcp.callTool('add_to_cart', { productId: '2' });
 await expect(page.getByTestId('cart-item-2')).toBeVisible();

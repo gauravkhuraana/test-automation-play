@@ -93,6 +93,9 @@ test.use({ launchOptions: { args: ['--enable-features=WebMCP'] } })
 test('the add_to_cart tool updates the cart', async ({ page }) => {
   await page.goto('https://gauravkhurana.com/test-automation-play/business-flows/')
 
+  // Tools are registered just after the page loads, so wait for them
+  await expect.poll(async () => (await page.webmcp.tools()).map(t => t.name)).toContain('add_to_cart')
+
   await page.webmcp.callTool('login_demo_user')
   await page.webmcp.callTool('add_to_cart', { productId: '2' })
 
