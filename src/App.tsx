@@ -14,6 +14,8 @@ import BuggyPage from './components/BuggyPage'
 import PracticePanel from './components/PracticePanel'
 import { challenges } from './practice/challenges'
 import { site, categoryById, useSeo } from './seo/useSeo'
+import { challengeTools } from './webmcp/challengeTools'
+import { useWebMcpTools } from './webmcp/useWebMcpTools'
 
 // Route-based pages for FLAKES demo
 import BasicPage from './pages/BasicPage'
@@ -111,6 +113,7 @@ function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
   const meta = activeTab === 'overview' ? undefined : categoryById(activeTab)
   const page = meta ?? { ...site.home, slug: '' }
   useSeo(page.slug, page.title, page.description)
+  useWebMcpTools(challengeTools)
 
   const isHome = activeTab === 'overview'
 

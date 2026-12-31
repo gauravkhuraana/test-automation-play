@@ -69,6 +69,32 @@ The app is a single-page React app hosted on GitHub Pages. At build time
 structured data and readable text, plus `404.html` (loads the app for unknown URLs) and `sitemap.xml`.
 Page titles and descriptions live in [`src/seo/routes.json`](src/seo/routes.json).
 
+### WebMCP tools (experimental)
+
+[WebMCP](https://github.com/webmachinelearning/webmcp) lets a page offer named tools to AI agents, so
+they don't have to read the page and click. Browsers without it ignore this.
+
+| Tool | Page | Changes the page? |
+|---|---|---|
+| `list_challenges` | Home and all practice sections | No |
+| `search_products` | Business Flows | No |
+| `get_cart` | Business Flows | No |
+| `login_demo_user` | Business Flows | Yes |
+| `add_to_cart` | Business Flows | Yes |
+
+Every tool returns `{ ok: true, ... }` or `{ ok: false, error }`. To call them from Playwright 1.64+,
+launch Chromium with `--enable-features=WebMCP`:
+
+```ts
+await page.goto('https://gauravkhurana.com/test-automation-play/business-flows/');
+await page.webmcp.callTool('login_demo_user');
+await page.webmcp.callTool('add_to_cart', { productId: '2' });
+await expect(page.getByTestId('cart-item-2')).toBeVisible();
+```
+
+The API is still changing. All browser differences live in [`src/webmcp/adapter.ts`](src/webmcp/adapter.ts),
+and the tests are in [`tests/webmcp.spec.ts`](tests/webmcp.spec.ts).
+
 ## 🚀 Deployment
 
 Pushing to `main` builds the site and deploys `dist/` to GitHub Pages

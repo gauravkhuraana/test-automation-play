@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,7 @@ import { Separator } from '@/components/ui/separator'
 import { Progress } from '@/components/ui/progress'
 import { useKV } from '@github/spark/hooks'
 import { toast } from 'sonner'
+import { useWebMcpTools, waitUntil } from '@/webmcp/useWebMcpTools'
 import { 
   User, 
   ShoppingCart, 
@@ -50,6 +51,27 @@ interface CartItem {
   quantity: number
 }
 
+const products: Product[] = [
+  { id: '1', name: 'Selenium Grid Setup', price: 299, category: 'automation', rating: 4.5, inStock: true },
+  { id: '2', name: 'Playwright Course', price: 199, category: 'training', rating: 4.8, inStock: true },
+  { id: '3', name: 'Cypress Testing Kit', price: 149, category: 'automation', rating: 4.2, inStock: false },
+  { id: '4', name: 'TestCafe License', price: 99, category: 'tools', rating: 4.0, inStock: true },
+  { id: '5', name: 'API Testing Guide', price: 79, category: 'training', rating: 4.6, inStock: true }
+]
+
+// Used by both the product list and the search_products WebMCP tool.
+const findProducts = (query: string, category: string, sortBy: string) =>
+  products
+    .filter(p => category === 'all' || p.category === category)
+    .filter(p => p.name.toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => {
+      switch (sortBy) {
+        case 'price': return a.price - b.price
+        case 'rating': return b.rating - a.rating
+        default: return a.name.localeCompare(b.name)
+      }
+    })
+
 export default function BusinessFlows() {
   const [currentUser, setCurrentUser] = useKV<User | null>('current-user', null)
   const [cartItems, setCartItems] = useKV<CartItem[]>('cart-items', [])
@@ -76,41 +98,28 @@ export default function BusinessFlows() {
   const [checkoutStep, setCheckoutStep] = useState(1)
   const [paymentMethod, setPaymentMethod] = useState('')
 
-  const products: Product[] = [
-    { id: '1', name: 'Selenium Grid Setup', price: 299, category: 'automation', rating: 4.5, inStock: true },
-    { id: '2', name: 'Playwright Course', price: 199, category: 'training', rating: 4.8, inStock: true },
-    { id: '3', name: 'Cypress Testing Kit', price: 149, category: 'automation', rating: 4.2, inStock: false },
-    { id: '4', name: 'TestCafe License', price: 99, category: 'tools', rating: 4.0, inStock: true },
-    { id: '5', name: 'API Testing Guide', price: 79, category: 'training', rating: 4.6, inStock: true }
-  ]
+  const filteredProducts = findProducts(searchQuery, selectedCategory, sortBy)
 
-  const filteredProducts = products
-    .filter(p => selectedCategory === 'all' || p.category === selectedCategory)
-    .filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()))
-    .sort((a, b) => {
-      switch (sortBy) {
-        case 'price': return a.price - b.price
-        case 'rating': return b.rating - a.rating
-        default: return a.name.localeCompare(b.name)
+  const loginDemoUser = () => {
+    const user: User = {
+      id: '1',
+      username: 'admin',
+      email: 'admin@example.com',
+      password: '',
+      profile: {
+        firstName: 'Admin',
+        lastName: 'User',
+        phone: '123-456-7890',
+        address: '123 Main St'
       }
-    })
+    }
+    setCurrentUser(user)
+    toast.success('Login successful!')
+  }
 
   const handleLogin = () => {
     if (loginData.username === 'admin' && loginData.password === 'password') {
-      const user: User = {
-        id: '1',
-        username: loginData.username,
-        email: 'admin@example.com',
-        password: '',
-        profile: {
-          firstName: 'Admin',
-          lastName: 'User',
-          phone: '123-456-7890',
-          address: '123 Main St'
-        }
-      }
-      setCurrentUser(user)
-      toast.success('Login successful!')
+      loginDemoUser()
     } else {
       toast.error('Invalid credentials. Try admin/password')
     }
@@ -144,10 +153,16 @@ export default function BusinessFlows() {
     toast.info('Logged out successfully')
   }
 
-  const addToCart = (product: Product) => {
-    if (!currentUser) {
-      toast.error('Please login to add items to cart')
-      return
+  // Returns why the product could not be added, or null when it was.
+  const addToCart = (product: Product): string | null => {
+    const error = !currentUser
+      ? 'Please login to add items to cart'
+      : !product.inStock
+        ? `${product.name} is out of stock`
+        : null
+    if (error) {
+      toast.error(error)
+      return error
     }
 
     setCartItems((prev: CartItem[]) => {
@@ -162,6 +177,7 @@ export default function BusinessFlows() {
       return [...(prev || []), { product, quantity: 1 }]
     })
     toast.success(`Added ${product.name} to cart`)
+    return null
   }
 
   const removeFromCart = (productId: string) => {
@@ -171,6 +187,101 @@ export default function BusinessFlows() {
   const getTotalPrice = () => {
     return (cartItems || []).reduce((total, item) => total + (item.product.price * item.quantity), 0)
   }
+
+  // What is on screen now. WebMCP tools outlive a single render, so they read it from here.
+  const shown = useRef({ currentUser, cartItems })
+  useLayoutEffect(() => {
+    shown.current = { currentUser, cartItems }
+  })
+
+  const describeCart = () => {
+    const items = (shown.current.cartItems || []).map(({ product, quantity }) => ({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity
+    }))
+    return { items, total: items.reduce((sum, item) => sum + item.price * item.quantity, 0) }
+  }
+
+  const quantityInCart = (productId: string) =>
+    (shown.current.cartItems || []).find(item => item.product.id === productId)?.quantity ?? 0
+
+  // The same actions as the buttons, offered to AI agents. Payment is left out on purpose.
+  useWebMcpTools([
+    {
+      name: 'search_products',
+      title: 'Search products',
+      description: 'Finds products in the demo shop by name and category. Does not change the search shown on the page.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Text to look for in the product name.' },
+          category: {
+            type: 'string',
+            description: 'Product category. Default: all.',
+            enum: ['all', 'automation', 'training', 'tools']
+          },
+          sortBy: { type: 'string', description: 'Sort order. Default: name.', enum: ['name', 'price', 'rating'] }
+        },
+        additionalProperties: false
+      },
+      readOnly: true,
+      execute: ({ query = '', category = 'all', sortBy = 'name' }) => ({
+        ok: true,
+        products: findProducts(query, category, sortBy)
+      })
+    },
+    {
+      name: 'get_cart',
+      title: 'Get cart',
+      description: 'Returns the items in the demo shopping cart and the total price in US dollars.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      readOnly: true,
+      execute: () => ({ ok: true, ...describeCart() })
+    },
+    {
+      name: 'login_demo_user',
+      title: 'Log in as the demo user',
+      description: 'Logs in as the built-in demo user (admin), which is needed before adding to the cart. Not a real account.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      readOnly: false,
+      execute: async () => {
+        if (shown.current.currentUser) {
+          return { ok: false, error: `Already logged in as ${shown.current.currentUser.username}` }
+        }
+        loginDemoUser()
+        if (!(await waitUntil(() => !!shown.current.currentUser))) {
+          return { ok: false, error: 'Login did not complete' }
+        }
+        return { ok: true, username: 'admin' }
+      }
+    },
+    {
+      name: 'add_to_cart',
+      title: 'Add to cart',
+      description: 'Adds one unit of a product to the demo cart and returns the updated cart. Requires login. Get product IDs from search_products.',
+      inputSchema: {
+        type: 'object',
+        properties: { productId: { type: 'string', description: 'Product ID from search_products.' } },
+        required: ['productId'],
+        additionalProperties: false
+      },
+      readOnly: false,
+      execute: async ({ productId }) => {
+        const product = products.find(p => p.id === productId)
+        if (!product) return { ok: false, error: `No product with ID "${productId}"` }
+
+        const before = quantityInCart(product.id)
+        const error = addToCart(product)
+        if (error) return { ok: false, error }
+        if (!(await waitUntil(() => quantityInCart(product.id) > before))) {
+          return { ok: false, error: 'The cart was not updated' }
+        }
+        return { ok: true, ...describeCart() }
+      }
+    }
+  ])
 
   const processPayment = () => {
     if (!paymentMethod) {
