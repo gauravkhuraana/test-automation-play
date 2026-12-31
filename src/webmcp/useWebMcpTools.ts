@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { registerTool, type WebMcpTool } from './adapter'
+import { announcePendingTools, registerTool, type WebMcpTool } from './adapter'
 
 /**
  * Offers tools to AI agents while the component is on the page. Tools are registered
@@ -14,9 +14,10 @@ export function useWebMcpTools(tools: WebMcpTool[]) {
 
   useEffect(() => {
     const controller = new AbortController()
-    latest.current.forEach((tool, index) => {
-      void registerTool({ ...tool, execute: input => latest.current[index].execute(input) }, controller.signal)
-    })
+    const registrations = latest.current.map((tool, index) =>
+      registerTool({ ...tool, execute: input => latest.current[index].execute(input) }, controller.signal),
+    )
+    announcePendingTools(Promise.all(registrations))
     return () => controller.abort()
   }, [])
 }

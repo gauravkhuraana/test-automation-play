@@ -12,6 +12,7 @@ import path from 'node:path'
 import type { Plugin, ResolvedConfig } from 'vite'
 import routes from '../src/seo/routes.json'
 import { challenges } from '../src/practice/challenges'
+import { enableSteps, guideExamples, runSteps } from '../src/webmcp/guide'
 
 const PLACEHOLDER = '<!--static-content-->'
 
@@ -55,7 +56,7 @@ function setHead(html: string, page: PageSpec): string {
 }
 
 function nav(base: string): string {
-  const links = routes.categories
+  const links = [...routes.categories, routes.webmcp]
     .map(c => `<li><a href="${base}${c.slug}/">${esc(c.heading)}</a></li>`)
     .join('')
   return `<nav aria-label="Practice sections"><ul>${links}</ul></nav>`
@@ -68,7 +69,7 @@ function buildPages(base: string): PageSpec[] {
   const author = { '@type': 'Person', name: routes.author, url: routes.homeUrl }
   const pages: PageSpec[] = []
 
-  const homeList = routes.categories
+  const homeList = [...routes.categories, routes.webmcp]
     .map(c => `<li><a href="${base}${c.slug}/"><strong>${esc(c.heading)}</strong></a>: ${esc(c.intro)}</li>`)
     .join('')
   pages.push({
@@ -133,6 +134,25 @@ function buildPages(base: string): PageSpec[] {
       ],
     })
   }
+
+  const ordered = (steps: string[]) => `<ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>`
+  const examples = guideExamples
+    .map(e => {
+      const calls = e.calls.map(c => `<code>${esc(`${c.tool} ${JSON.stringify(c.input)}`)}</code>`).join(', then ')
+      return `<li><h3>${esc(e.title)}</h3><p>${calls}</p><p>${esc(e.check)}</p></li>`
+    })
+    .join('')
+  pages.push({
+    path: routes.webmcp.slug,
+    title: routes.webmcp.title,
+    description: routes.webmcp.description,
+    body: wrap(
+      `<p><a href="${base}">${esc(routes.siteName)}</a></p>${nav(base)}` +
+        `<h1>${esc(routes.webmcp.heading)}</h1><p>${esc(routes.webmcp.intro)}</p>` +
+        `<h2>Turn it on</h2>${ordered(enableSteps)}<h2>Run a tool by hand</h2>${ordered(runSteps)}` +
+        `<h2>Things to try</h2><ul>${examples}</ul>`,
+    ),
+  })
 
   for (const p of routes.extraPages) {
     pages.push({

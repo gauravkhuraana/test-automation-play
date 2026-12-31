@@ -11,6 +11,7 @@ import BusinessFlows from './components/BusinessFlows'
 import SystemFeatures from './components/SystemFeatures'
 import ComplexScenarios from './components/ComplexScenarios'
 import BuggyPage from './components/BuggyPage'
+import WebMcpGuide from './components/WebMcpGuide'
 import PracticePanel from './components/PracticePanel'
 import { challenges } from './practice/challenges'
 import { site, categoryById, useSeo } from './seo/useSeo'
@@ -104,13 +105,14 @@ const getDifficultyColor = (difficulty: string) => {
 }
 
 const pathFor = (id: string) => {
+  if (id === 'webmcp') return `/${site.webmcp.slug}/`
   const meta = categoryById(id)
   return meta ? `/${meta.slug}/` : '/'
 }
 
-function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
+function MainApp({ activeTab }: { activeTab: 'overview' | 'webmcp' | CategoryId }) {
   const navigate = useNavigate()
-  const meta = activeTab === 'overview' ? undefined : categoryById(activeTab)
+  const meta = activeTab === 'overview' ? undefined : activeTab === 'webmcp' ? site.webmcp : categoryById(activeTab)
   const page = meta ?? { ...site.home, slug: '' }
   useSeo(page.slug, page.title, page.description)
   useWebMcpTools(challengeTools)
@@ -138,11 +140,12 @@ function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
 
       <main className="container mx-auto px-4 py-8 flex-1">
         <Tabs value={activeTab} onValueChange={v => navigate(v === 'overview' ? '/' : pathFor(v))} className="w-full">
-          <TabsList className="flex w-full justify-start overflow-x-auto lg:grid lg:grid-cols-8">
+          <TabsList className="flex w-full justify-start overflow-x-auto lg:grid lg:grid-cols-9">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             {site.categories.map(c => (
               <TabsTrigger key={c.id} value={c.id}>{c.label}</TabsTrigger>
             ))}
+            <TabsTrigger value="webmcp">{site.webmcp.label}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="mt-6">
@@ -186,6 +189,11 @@ function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
                 )
               })}
             </div>
+
+            <p className="mt-8 rounded-md border bg-card p-4 text-sm" data-testid="webmcp-note">
+              <strong>New, experimental:</strong> this site also offers WebMCP tools for AI agents.{' '}
+              <Link className="text-primary hover:underline" to={pathFor('webmcp')}>How to turn it on and what to try</Link>
+            </p>
 
             <Card className="mt-8">
               <CardHeader>
@@ -239,6 +247,14 @@ function MainApp({ activeTab }: { activeTab: 'overview' | CategoryId }) {
               </TabsContent>
             )
           })}
+
+          <TabsContent value="webmcp" className="mt-6">
+            <div className="mb-6">
+              <h1 className="text-3xl font-bold mb-2">{site.webmcp.heading}</h1>
+              <p className="text-muted-foreground max-w-3xl">{site.webmcp.intro}</p>
+            </div>
+            <WebMcpGuide />
+          </TabsContent>
         </Tabs>
       </main>
 
@@ -302,6 +318,7 @@ function App() {
         {site.categories.map(c => (
           <Route key={c.id} path={`/${c.slug}`} element={<MainApp activeTab={c.id as CategoryId} />} />
         ))}
+        <Route path={`/${site.webmcp.slug}`} element={<MainApp activeTab="webmcp" />} />
         <Route path="/basic" element={<BasicPage />} />
         <Route path="/intermediate" element={<IntermediatePage />} />
         <Route path="/business" element={<BusinessPage />} />

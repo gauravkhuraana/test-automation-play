@@ -3,6 +3,7 @@
 
 import { test, expect, type Page } from '@playwright/test'
 import { challenges } from '../src/practice/challenges'
+import { guideExamples } from '../src/webmcp/guide'
 
 test.use({ launchOptions: { args: ['--enable-features=WebMCP'] } })
 
@@ -106,13 +107,31 @@ test.describe('shop tools', () => {
   })
 })
 
+for (const example of guideExamples) {
+  test(`WebMCP page example: ${example.id}`, async ({ page }) => {
+    await page.goto(`${example.slug}/`)
+    await expect.poll(() => toolNames(page)).toContain(example.calls[0].tool)
+    let result
+    for (const { tool, input } of example.calls) result = await page.webmcp.callTool(tool, input)
+    expect(result.ok).toBe(example.succeeds)
+  })
+}
+
+test('the WebMCP page says that WebMCP is on', async ({ page }) => {
+  await page.goto('webmcp/')
+  await expect(page.getByTestId('webmcp-status')).toContainText('WebMCP is on')
+})
+
 test('uses window.toolManager when the browser has it', async ({ page }) => {
   // No browser ships the newest spec yet, so this stand-in only checks what we pass to it.
   await page.addInitScript(() => {
     const registered: unknown[] = []
+    const pending: unknown[] = []
     Object.assign(window, {
       registered,
+      pending,
       toolManager: {
+        waitForToolsUntil: (promise: unknown) => pending.push(promise instanceof Promise),
         registerTool: async (tool: Record<string, unknown>) => {
           const { naturalLanguageProperties: nlp } = tool as { naturalLanguageProperties: Record<string, unknown> }
           registered.push({
@@ -132,4 +151,5 @@ test('uses window.toolManager when the browser has it', async ({ page }) => {
     .toEqual([
       { name: 'list_challenges', hasDescription: true, hasSchemas: true, annotations: { effectHint: 'none' }, hasSignal: true },
     ])
+  expect(await page.evaluate(() => (window as unknown as { pending: unknown[] }).pending)).toEqual([true])
 })
