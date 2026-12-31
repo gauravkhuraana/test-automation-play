@@ -72,11 +72,12 @@ Page titles and descriptions live in [`src/seo/routes.json`](src/seo/routes.json
 ### WebMCP tools (experimental)
 
 [WebMCP](https://github.com/webmachinelearning/webmcp) lets a page offer named tools to AI agents, so
-they don't have to read the page and click. Browsers without it ignore this.
+they don't have to read the page and click. Browsers without it ignore this. The
+[WebMCP page](https://gauravkhurana.com/test-automation-play/webmcp/) explains how to turn it on and what to try.
 
 | Tool | Page | Changes the page? |
 |---|---|---|
-| `list_challenges` | Home and all practice sections | No |
+| `list_challenges` | Home, WebMCP page and all practice sections | No |
 | `search_products` | Business Flows | No |
 | `get_cart` | Business Flows | No |
 | `login_demo_user` | Business Flows | Yes |
@@ -87,6 +88,7 @@ launch Chromium with `--enable-features=WebMCP`:
 
 ```ts
 await page.goto('https://gauravkhurana.com/test-automation-play/business-flows/');
+await expect.poll(async () => (await page.webmcp.tools()).map(t => t.name)).toContain('add_to_cart');
 await page.webmcp.callTool('login_demo_user');
 await page.webmcp.callTool('add_to_cart', { productId: '2' });
 await expect(page.getByTestId('cart-item-2')).toBeVisible();

@@ -37,11 +37,26 @@ export interface WebMcpTool {
 type Execute = (input: unknown) => Promise<ToolResult>
 
 interface ToolManagerLike {
+  waitForToolsUntil?(promise: Promise<unknown>): void
   registerTool(tool: object): Promise<void> | void
 }
 
 interface ModelContextLike {
   registerTool(tool: object, options: { signal: AbortSignal }): Promise<void> | void
+}
+
+const getToolManager = () => (window as { toolManager?: ToolManagerLike }).toolManager
+const getModelContext = () => (document as { modelContext?: ModelContextLike }).modelContext
+
+export const isWebMcpAvailable = () => !!(getToolManager() ?? getModelContext())
+
+/** Tells agents that tools are still being registered. Only the newest spec draft has this. */
+export function announcePendingTools(registrations: Promise<unknown>) {
+  try {
+    getToolManager()?.waitForToolsUntil?.(registrations)
+  } catch (error) {
+    console.warn('WebMCP: could not announce pending tools', error)
+  }
 }
 
 /** The browser does not check inputs against the schema, so do it here. Returns an error or null. */
@@ -74,8 +89,8 @@ export async function registerTool(tool: WebMcpTool, signal: AbortSignal): Promi
     return tool.execute((input ?? {}) as ToolInput)
   }
 
-  const { toolManager } = window as { toolManager?: ToolManagerLike }
-  const { modelContext } = document as { modelContext?: ModelContextLike }
+  const toolManager = getToolManager()
+  const modelContext = getModelContext()
 
   try {
     if (toolManager) {

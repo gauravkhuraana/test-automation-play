@@ -76,6 +76,14 @@
       "intro": "A deliberately buggy page. Learn why tests become flaky and how to fix them: stale elements, elements that appear late, overlays that block clicks and IDs that change on every load."
     }
   ],
+  "webmcp": {
+    "slug": "webmcp",
+    "label": "WebMCP",
+    "title": "WebMCP Practice: Try and Test AI Agent Tools in the Browser",
+    "description": "Try WebMCP on a real practice site. How to enable it in Chrome, run tools from DevTools, test them with Playwright, and check that the page really changed.",
+    "heading": "WebMCP (experimental)",
+    "intro": "WebMCP lets a website offer named tools to AI agents, so they do not have to read the page and click. This site has five tools you can call and test."
+  },
   "extraPages": [
     { "path": "basic", "title": "FLAKES demo: Basic page", "description": "Route-based demo page from the FLAKES demo." },
     { "path": "intermediate", "title": "FLAKES demo: Intermediate page", "description": "Route-based demo page from the FLAKES demo." },

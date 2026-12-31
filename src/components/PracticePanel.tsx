@@ -22,7 +22,7 @@ function readDone(): string[] {
   }
 }
 
-function CodeBlock({ code }: { code: string }) {
+export function CodeBlock({ code }: { code: string }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {

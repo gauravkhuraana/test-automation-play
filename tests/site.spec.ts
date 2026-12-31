@@ -61,3 +61,15 @@ test('sitemap lists every section', async ({ request }) => {
     expect(xml).toContain(`<loc>${routes.siteUrl}${c.slug}/</loc>`)
   }
 })
+
+test('the WebMCP page is linked from home and says when WebMCP is off', async ({ page, request }) => {
+  const html = await (await request.get('webmcp/')).text()
+  expect(html).toContain('enable-webmcp-testing')
+  expect(await (await request.get('sitemap.xml')).text()).toContain(`<loc>${routes.siteUrl}webmcp/</loc>`)
+
+  await page.goto('./')
+  await page.getByTestId('webmcp-note').getByRole('link').click()
+  await expect(page).toHaveURL(/\/webmcp\/$/)
+  await expect(page).toHaveTitle(`${routes.webmcp.title} | ${routes.siteName}`)
+  await expect(page.getByTestId('webmcp-status')).toContainText('WebMCP is off or not supported')
+})
